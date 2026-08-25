@@ -1642,6 +1642,10 @@ Behaviour to know:
 | `scriptingEnabled` | boolean | `true` | whether the Berry stack exists at all; off frees ~40 KB RAM, script routes answer `503`. Applies after reboot - see [System](system.md#miscellaneous) |
 | `scriptLimit` | integer | `16` | 0–32; how many Berry scripts may be resident. Lowering it below the number installed refuses new names without removing any |
 | `scriptMaxBytes` | integer | `16384` | 1024–32768; largest script source accepted. Lowering it refuses larger new installs but never drops a stored script |
+| `weatherEnabled` | boolean | `false` | enables the native OpenWeather One Call fetcher; applies live |
+| `weatherEndpoint` | string | `""` | HTTP(S) endpoint returning a One Call compatible object; applies live |
+| `weatherToken` | string | `""` | **secret** bearer token - omitted on read, `""` ignored on write |
+| `weatherRefreshMinutes` | integer | `10` | 5–60 minutes; applies live |
 | `pinMatrix` | integer | `32` | always treated as enabled |
 | `pinBtnLeft` | integer | `26` | `-1` = disabled |
 | `pinBtnSelect` | integer | `27` | `-1` = disabled |

@@ -56,6 +56,15 @@ class CoreEngine : public IAppService, public INotifyService, public IRadioStati
     rebuildAppList();
   }
 
+  // Optional native apps are present in the user's app arrangement but may decline a turn until
+  // their service has current data.
+  void setOptionalApps(std::vector<std::string> ids,
+                       std::function<bool(const std::string&)> showGate) {
+    optionalApps_ = std::move(ids);
+    optionalShowGate_ = std::move(showGate);
+    rebuildAppList();
+  }
+
   void syncScriptApp(const std::string& name);
   void removeScriptApp(const std::string& name);
 
@@ -163,6 +172,8 @@ class CoreEngine : public IAppService, public INotifyService, public IRadioStati
   std::vector<PushedAppEntry> pushedApps_;
   uint32_t nextArrival_ = 0;
   std::vector<std::string> scriptApps_;
+  std::vector<std::string> optionalApps_;
+  std::function<bool(const std::string&)> optionalShowGate_;
   // The user's arrangement: order_ is the wanted sequence, disabled_ the apps kept out of the loop.
   // Both may name apps that do not exist at the moment, so a returning sender keeps its slot.
   std::vector<std::string> order_;

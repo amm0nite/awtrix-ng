@@ -1428,6 +1428,7 @@ paths:
         | `panels` | 1..128 |
         | `scriptLimit` | 0..32 |
         | `scriptMaxBytes` | 1024..32768 |
+        | `weatherRefreshMinutes` | 5..60 |
         | `tempOffset` | -20..20 |
         | `humOffset` | -50..50 |
         | `batteryDividerRatio` | 0.1..10 |
@@ -2006,7 +2007,7 @@ components:
     SystemConfig:
       type: object
       description: |
-        Device configuration - 58 fields. The JSON key is the field name for
+        Device configuration - 73 fields. The JSON key is the field name for
         every one. Unknown keys are silently ignored on PUT. Defaults below are
         the stock ESP32 pin map; -1 disables a pin.
       properties:
@@ -2202,12 +2203,31 @@ components:
         statsInterval: { type: integer, default: 10000, minimum: 1000, maximum: 600000, description: milliseconds }
         tempDecimals: { type: integer, default: 0, minimum: 0, maximum: 2 }
         debugMode: { type: boolean, default: false }
+        weatherEnabled:
+          type: boolean
+          default: false
+          description: Enable the native OpenWeather One Call fetcher. Applies live.
+        weatherEndpoint:
+          type: string
+          default: ""
+          description: HTTP(S) endpoint returning an OpenWeather One Call compatible object. Applies live.
+        weatherToken:
+          type: string
+          default: ""
+          writeOnly: true
+          description: Bearer token. Omitted from GET; an empty string is ignored on PUT. Applies live.
+        weatherRefreshMinutes:
+          type: integer
+          default: 10
+          minimum: 5
+          maximum: 60
+          description: Native weather fetch interval in minutes. Applies live.
         scriptingEnabled:
           type: boolean
           default: true
           description: >
             Whether the Berry scripting stack exists at all. Off skips the
-            interpreter and its HTTP worker at boot (frees ~40 KB internal RAM);
+            interpreter at boot (frees ~40 KB internal RAM);
             script endpoints then answer 503. Stored scripts survive on flash.
             Applies after a reboot.
         scriptLimit:
@@ -2258,7 +2278,7 @@ components:
     SystemConfigRead:
       description: >
         The configuration as returned by GET/PUT - identical to SystemConfig
-        minus the three secrets, which are never read back.
+        minus the four secrets, which are never read back.
       allOf:
         - $ref: "#/components/schemas/SystemConfig"
       not:
@@ -2266,6 +2286,7 @@ components:
           - required: [wifiPass]
           - required: [mqttPass]
           - required: [authPass]
+          - required: [weatherToken]
     EffectSettings:
       type: object
       description: |

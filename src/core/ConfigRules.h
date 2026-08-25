@@ -51,6 +51,7 @@ inline const NumRange* ranges(std::size_t& count) {
       {"brightnessSmoothing", 0, 60000, true},
       {"scriptLimit", 0, 32, true},
       {"scriptMaxBytes", 1024, 32768, true},
+      {"weatherRefreshMinutes", 5, 60, true},
   };
   count = sizeof(kRanges) / sizeof(kRanges[0]);
   return kRanges;

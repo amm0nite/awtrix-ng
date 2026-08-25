@@ -55,6 +55,8 @@
 #include "core/script/ScriptHost.h"
 #include "core/script/ScriptService.h"
 #include "core/script/ScriptSourceService.h"
+#include "core/weather/WeatherApps.h"
+#include "core/weather/WeatherService.h"
 #include "media/AwtrixFontAdapter.h"
 #include "media/DevicePageIcon.h"
 #include "media/ScriptIcon.h"
@@ -153,6 +155,8 @@ SimPageClock g_pageClock;
 RenderPipeline* g_pipeline = nullptr;
 render::PowerAnimator* g_power = nullptr;
 sim::SimScriptHttp g_scriptHttp;
+weather::Service g_weather(g_scriptHttp);
+weather::Apps g_weatherApps(g_weather.state());
 ScriptIcon g_scriptIcon;
 sim::SimScriptStore g_scriptStore;
 script::ScriptServices g_scriptSvc;
@@ -270,6 +274,10 @@ int main(int argc, char** argv) {
   g_apps.add(&g_tempApp);
   g_apps.add(&g_humApp);
   g_apps.add(&g_batApp);
+  g_weatherApps.addTo(g_apps);
+  g_engine->setOptionalApps(g_weatherApps.ids(), [](const std::string& id) {
+    return g_weatherApps.wantsShow(id, monotonicMs());
+  });
   g_effects.add(&g_fxPlasma);
   g_effects.add(&g_fxTheaterChase);
   g_effects.add(&g_fxFade);
@@ -320,6 +328,8 @@ int main(int argc, char** argv) {
     if (g_scripts)
       g_scripts->setLimit(g_cfg.scriptLimit < 0 ? 0 : static_cast<std::size_t>(g_cfg.scriptLimit));
     script::setMaxSourceBytes(static_cast<std::size_t>(g_cfg.scriptMaxBytes));
+    g_weather.configure(g_cfg.weatherEnabled, g_cfg.weatherEndpoint, g_cfg.weatherToken,
+                        g_cfg.weatherRefreshMinutes);
     logbuf::setVerbose(g_cfg.debugMode);
   });
   {
@@ -393,6 +403,14 @@ int main(int argc, char** argv) {
   g_scriptSvc.log = [](const std::string& s) { logf("%s", s.c_str()); };
   g_scriptIcon.setLog([](const std::string& s) { logf("[icons] %s", s.c_str()); });
   g_scriptSvc.logDebug = [](const std::string& s) { logdbg("%s", s.c_str()); };
+  g_weather.configure(cfg.weatherEnabled, cfg.weatherEndpoint, cfg.weatherToken,
+                      cfg.weatherRefreshMinutes);
+  g_scriptHttp.begin([](script::HttpResult r) {
+    if (r.id == weather::Service::kRequestId)
+      g_weather.pushHttpResult(std::move(r));
+    else if (g_scripts)
+      g_scripts->pushHttpResult(std::move(r));
+  });
   if (cfg.scriptingEnabled) {
     static script::ScriptHost scripts(
         g_apps, g_scriptSvc,
@@ -401,7 +419,6 @@ int main(int argc, char** argv) {
     g_scripts = &scripts;
     scripts.setLimit(cfg.scriptLimit < 0 ? 0 : static_cast<std::size_t>(cfg.scriptLimit));
   script::setMaxSourceBytes(static_cast<std::size_t>(cfg.scriptMaxBytes));
-    g_scriptHttp.begin([](script::HttpResult r) { g_scripts->pushHttpResult(std::move(r)); });
     g_scriptMqtt.begin([](const std::string& t, const std::string& p) { g_mqtt.publishRaw(t, p); },
                        [](const std::string& t) { g_mqtt.subscribeRaw(t); },
                        [](const std::string& t) { g_mqtt.unsubscribeRaw(t); },
@@ -480,6 +497,7 @@ int main(int argc, char** argv) {
     g_mqtt.tick();
     g_periphery.tick(now);
     g_audio.tick(now);
+    g_weather.tick(now);
     g_engine->tick(now);
 
     {

@@ -58,6 +58,10 @@
   X(scriptingEnabled, "scren", 0)     \
   X(scriptLimit, "scrlimit", 0)       \
   X(scriptMaxBytes, "scrmax", 0)      \
+  X(weatherEnabled, "wxen", 0)       \
+  X(weatherEndpoint, "wxurl", 0)     \
+  X(weatherToken, "wxtoken", 1)      \
+  X(weatherRefreshMinutes, "wxmins", 0) \
   X(pinMatrix, "pmatrix", 0)          \
   X(pinBtnLeft, "pbtnl", 0)           \
   X(pinBtnSelect, "pbtns", 0)         \

@@ -862,6 +862,7 @@ const I18N={en:{
   wakeNo:'Cannot wake AWTRIX from deep sleep - only the sleep timer brings it back.',
   grpBtn:'Buttons',grpBtnH:'Physical button behaviour.',
   grpSndHw:'Audio',grpSndHwH:'Sound output, volume and audio hardware.',
+  grpWeather:'Weather',grpWeatherH:'Native OpenWeather One Call apps.',
   grpScript:'Scripting',grpScriptH:'Berry scripts on AWTRIX.',
   grpMisc:'Misc',grpMiscH:'Everything else.',
 },de:{
@@ -1014,6 +1015,7 @@ const I18N={en:{
   wakeNo:'Weckt AWTRIX nicht aus dem Tiefschlaf - zurück kommt sie dann nur über den Schlaf-Timer.',
   grpBtn:'Tasten',grpBtnH:'Verhalten der physischen Tasten.',
   grpSndHw:'Audio',grpSndHwH:'Tonausgabe, Lautstärke und Ton-Hardware.',
+  grpWeather:'Wetter',grpWeatherH:'Native OpenWeather-One-Call-Apps.',
   grpScript:'Skripte',grpScriptH:'Berry-Skripte auf AWTRIX.',
   grpMisc:'Sonstiges',grpMiscH:'Alles andere.',
 }};
@@ -1308,6 +1310,10 @@ const SYSF={
  statsInterval:F('misc','number','Stats interval|Stats-Intervall','How often stats go out over MQTT.|Wie oft Stats per MQTT gesendet werden.',{min:1000,max:600000,unit:'ms'}),
  artnet:F('misc','toggle','Art-Net|Art-Net','Receive Art-Net DMX on UDP 6454.|Art-Net DMX auf UDP 6454 empfangen.'),
  debugMode:F('misc','toggle','Debug mode|Debug-Modus','Verbose serial logging.|Ausführliches serielles Logging.'),
+ weatherEnabled:F('weather','toggle','Enable weather|Wetter aktivieren','Fetch data for the native GC weather apps.|Daten für die nativen GC-Wetter-Apps abrufen.'),
+ weatherEndpoint:F('weather','text','One Call endpoint|One-Call-Endpunkt','URL returning an OpenWeather One Call compatible payload.|URL mit einer OpenWeather-One-Call-kompatiblen Antwort.',{showIf:'weatherEnabled'}),
+ weatherToken:F('weather','secret','Bearer token|Bearer-Token','Leave empty to keep the saved token.|Leer lassen, um das gespeicherte Token zu behalten.',{showIf:'weatherEnabled'}),
+ weatherRefreshMinutes:F('weather','number','Refresh|Aktualisierung','How often to fetch weather data.|Wie oft Wetterdaten abgerufen werden.',{min:5,max:60,unit:'min',showIf:'weatherEnabled'}),
  scriptingEnabled:F('script','toggle','Run scripts|Skripte ausführen','Off frees about 40 KB of RAM and stops every script. Installed scripts are kept. Applies after a reboot.|Aus spart ca. 40 KB RAM und stoppt alle Skripte. Installierte Skripte bleiben erhalten. Wirkt nach einem Neustart.'),
  scriptLimit:F('script','number','Script limit|Skript-Limit','How many scripts may run at the same time.|Wie viele Skripte gleichzeitig laufen dürfen.',{min:0,max:32}),
  scriptMaxBytes:F('script','number','Max script size|Max. Skriptgröße','Largest script AWTRIX accepts.|Größtes Skript, das AWTRIX annimmt.',{min:1024,max:32768,unit:'B'}),
@@ -1315,7 +1321,8 @@ const SYSF={
 const SYS_GROUPS=[['wifi','grpWifi','grpWifiH'],['web','grpWeb','grpWebH'],['mqtt','grpMqtt','grpMqttH'],
  ['time','grpTime','grpTimeH'],['panel','grpPanel','grpPanelH'],['hw','grpHw','grpHwH'],
  ['gpio','grpGpio','grpGpioH'],['btn','grpBtn','grpBtnH'],
- ['sndhw','grpSndHw','grpSndHwH'],['script','grpScript','grpScriptH'],['misc','grpMisc','grpMiscH']];
+ ['sndhw','grpSndHw','grpSndHwH'],['weather','grpWeather','grpWeatherH'],
+ ['script','grpScript','grpScriptH'],['misc','grpMisc','grpMiscH']];
 const SOUND_KEYS=Object.keys(SYSF).filter(k=>SYSF[k].api==='settings');
 const S={transitions:[],stats:null,ap:false,sysHost:'',sysUid:'',gpio:null,aud:null,
   scriptMax:0,scriptsOff:null};
@@ -3021,7 +3028,7 @@ async function viewSystem(view){
     SYSF.radioMeta.g=g(hasSink('radio'));
     SYSF.soundEnabled.g=g(hasSink('buzzer','track','mp3'));
   }
-  ['wifiPass','mqttPass','authPass'].forEach(k=>{if(!(k in data))data[k]='';});
+  ['wifiPass','mqttPass','authPass','weatherToken'].forEach(k=>{if(!(k in data))data[k]='';});
   (S.ap?provisioningPage:systemPage)(view,data);
 }
 function systemSettingsPage(view,data){

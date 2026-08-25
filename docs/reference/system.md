@@ -421,6 +421,24 @@ An optional network listener, **off by default**. With the flag off no extra por
 The universe and pixel mapping, the five-second hold window and the security implications are in
 [Art-Net](../guides/artnet.md).
 
+## Native weather
+
+The native weather service reads an OpenWeather One Call compatible JSON response and supplies
+the `GCNow`, `GCToday`, `GCTodayRain`, `GCTomorrow`, `GCTomorrowRain`, `GCRain`, `GCWind`,
+`GCAir`, `GCHumidity`, `GCUV`, `GCPressure` and `GCAlerts` built-in apps. Pages are skipped until
+the first valid response and whenever the cached response is more than 30 minutes old;
+`GCAlerts` is additionally skipped when there are no active alerts.
+
+| Key | Type | Range | Default | Effect | Reboot |
+|---|---|---|---|---|---|
+| `weatherEnabled` | bool | - | `false` | Enables the native weather fetcher. **Applies live.** | no |
+| `weatherEndpoint` | string | HTTP(S) URL | `""` | OpenWeather One Call compatible endpoint. **Applies live.** | no |
+| `weatherToken` | string | - | `""` | Bearer token. This is a **secret**: omitted on read and an empty write keeps the saved token. **Applies live.** | no |
+| `weatherRefreshMinutes` | int | 5–60 min | `10` | Fetch interval. Failed requests retry after 30 seconds. **Applies live.** | no |
+
+The service keeps one compact native snapshot shared by all pages. It does not need Berry, script
+slots, shared script state or icon files; switching `scriptingEnabled` off does not stop weather.
+
 ## Miscellaneous
 
 | Key | Type | Range | Default | Effect | Reboot |

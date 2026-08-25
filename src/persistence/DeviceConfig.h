@@ -61,6 +61,11 @@ struct DeviceConfig {
   int scriptLimit = 16;
   int scriptMaxBytes = 16384;
 
+  bool weatherEnabled = false;
+  std::string weatherEndpoint;
+  std::string weatherToken;
+  int weatherRefreshMinutes = 10;
+
   // Defaults come from the SoC profile at construction; load() then overwrites whatever the user
   // has actually stored. A profile change therefore only affects pins nobody has pinned down.
   int pinMatrix = pins::activeProfile().defaults.matrix;

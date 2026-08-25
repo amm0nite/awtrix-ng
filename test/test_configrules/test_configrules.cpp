@@ -50,6 +50,7 @@ void test_valid_payload_accepted() {
   d.set("pinMatrix", 32);
   d.set("pinBattery", -1);
   d.set("hostname", "kitchen");
+  d.set("weatherRefreshMinutes", 10);
   cfgrules::ConfigError e;
   TEST_ASSERT_TRUE_MESSAGE(ok(d, e), e.field.c_str());
 }
@@ -75,6 +76,11 @@ void test_out_of_range_rejected_with_field() {
   f.set("lowBatteryThreshold", 150);
   TEST_ASSERT_FALSE(ok(f, e));
   TEST_ASSERT_EQUAL_STRING("lowBatteryThreshold", e.field.c_str());
+
+  Body weather;
+  weather.set("weatherRefreshMinutes", 61);
+  TEST_ASSERT_FALSE(ok(weather, e));
+  TEST_ASSERT_EQUAL_STRING("weatherRefreshMinutes", e.field.c_str());
 }
 
 void test_type_mismatch_rejected() {

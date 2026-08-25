@@ -46,6 +46,9 @@ DeviceConfig seeded() {
   c.panelSerpentine = false;
   c.panelChainReverse = true;
   c.panelChainSerpentine = true;
+  c.weatherEnabled = true;
+  c.weatherToken = "weather-secret";
+  c.weatherRefreshMinutes = 15;
   return c;
 }
 
@@ -73,14 +76,16 @@ static int members(const std::string& json) {
 }
 
 static void test_the_reply_carries_every_field() {
-  TEST_ASSERT_EQUAL_INT(66, members(written(seeded(), false)));
-  TEST_ASSERT_EQUAL_INT(69, members(written(seeded(), true)));
+  TEST_ASSERT_EQUAL_INT(69, members(written(seeded(), false)));
+  TEST_ASSERT_EQUAL_INT(73, members(written(seeded(), true)));
 }
 
 static void test_secrets_are_omitted_unless_asked_for() {
   const std::string open = written(seeded(), false);
   TEST_ASSERT_TRUE(open.find("hunter2") == std::string::npos);
   TEST_ASSERT_TRUE(open.find("wifiPass") == std::string::npos);
+  TEST_ASSERT_TRUE(open.find("weather-secret") == std::string::npos);
+  TEST_ASSERT_TRUE(open.find("weatherToken") == std::string::npos);
   TEST_ASSERT_TRUE(written(seeded(), true).find("hunter2") != std::string::npos);
 }
 
@@ -99,6 +104,11 @@ static void test_every_type_reads_its_value() {
   TEST_ASSERT_FALSE(s.scriptingEnabled);
   TEST_ASSERT_EQUAL_INT(4, s.scriptLimit);
   TEST_ASSERT_EQUAL_INT(2048, s.scriptMaxBytes);
+  const DeviceConfig w = after(R"({"weatherEnabled":true,"weatherEndpoint":"https://example.test/onecall","weatherToken":"tok","weatherRefreshMinutes":20})");
+  TEST_ASSERT_TRUE(w.weatherEnabled);
+  TEST_ASSERT_EQUAL_STRING("https://example.test/onecall", w.weatherEndpoint.c_str());
+  TEST_ASSERT_EQUAL_STRING("tok", w.weatherToken.c_str());
+  TEST_ASSERT_EQUAL_INT(20, w.weatherRefreshMinutes);
   changesNothing("{}");
 }
 
@@ -123,6 +133,7 @@ static void test_a_wrong_type_coerces_the_way_it_always_has() {
 static void test_an_empty_secret_is_not_a_clear() {
   changesNothing(R"({"wifiPass":""})");
   TEST_ASSERT_EQUAL_STRING("new", after(R"({"wifiPass":"new"})").wifiPass.c_str());
+  TEST_ASSERT_EQUAL_STRING("weather-secret", after(R"({"weatherToken":""})").weatherToken.c_str());
   TEST_ASSERT_EQUAL_STRING("", after(R"({"hostname":""})").hostname.c_str());
 }
 

@@ -46,7 +46,7 @@ Berry scripts run under their own caps. How each one behaves in practice is in
 | Free memory to install | about 8 KB plus the source; re-saving an existing script, about 4 KB plus the source | install refused, `507` - [what helps](../guides/scripting.md#not-enough-free-memory-to-compile) |
 | Memory in one piece | at least the size of the source | install refused, `507`, *"heap too fragmented to compile"* - reboot |
 | Memory held back while a script compiles | 24 KB, on a board without PSRAM | install fails with `out of memory` |
-| HTTP response body | 8 KB | truncated - or filtered, see [`find`](../guides/scripting.md#picking-one-field-out-of-a-big-answer) |
+| HTTP response body | 16 KB (16384 bytes) | truncated - or filtered, see [`find`](../guides/scripting.md#picking-one-field-out-of-a-big-answer) |
 | HTTP `find` needle | 64 bytes | request refused, the callback gets `nil, 0` |
 | HTTP request body | 2 KB | request refused, the callback gets `nil, 0` |
 | HTTP request headers | 8 per request, 256 bytes per line | request refused, the callback gets `nil, 0` |

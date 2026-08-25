@@ -17,6 +17,10 @@ CoreEngine::CoreEngine(sound::AudioRouter& audio, IDisplayService& display, ISys
       system_(system) {
   // A script app may decline its turn, so the rotation skips past it instead of showing a blank.
   appHost_.setShowGate([this](const std::string& id) {
+    if (!isScriptApp(id) &&
+        std::find(optionalApps_.begin(), optionalApps_.end(), id) != optionalApps_.end() &&
+        optionalShowGate_ && !optionalShowGate_(id))
+      return false;
     return !scripts_ || !isScriptApp(id) || scripts_->scriptWantsShow(id);
   });
   rebuildAppList();
@@ -108,6 +112,7 @@ std::vector<std::string> CoreEngine::knownApps() const {
   if (rt.hasTemperature) k.push_back("Temperature");
   if (rt.hasHumidity) k.push_back("Humidity");
   if (rt.hasBattery) k.push_back("Battery");
+  for (const auto& n : optionalApps_) k.push_back(n);
   std::vector<const PushedAppEntry*> byArrival;
   byArrival.reserve(pushedApps_.size());
   for (const auto& e : pushedApps_) byArrival.push_back(&e);

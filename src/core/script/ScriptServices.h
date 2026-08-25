@@ -25,7 +25,7 @@ constexpr std::size_t kMinMaxSourceBytes = 1024;
 
 std::size_t maxSourceBytes();
 void setMaxSourceBytes(std::size_t bytes);
-constexpr std::size_t kMaxHttpBody = 8 * 1024;
+constexpr std::size_t kMaxHttpBody = 16 * 1024;
 constexpr std::size_t kMaxHttpRequestBody = 2 * 1024;
 constexpr std::size_t kMaxHttpHeaders = 8;
 constexpr std::size_t kMaxHttpHeaderBytes = 256;
